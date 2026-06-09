@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Schronisko Łapka</title>
+    <style>
+        body { background: lightgray; font-family: Arial; padding: 20px; }
+        .menu { background: black; padding: 10px; margin-bottom: 20px; }
+        .menu button { background: gray; color: white; border: 1px solid white; padding: 5px; cursor: pointer; }
+        .strona { display: none; }
+        .widoczna { display: block; }
+        .kontener { display: flex; flex-wrap: wrap; gap: 15px; }
+        .karta { background: white; border: 2px solid black; border-radius: 30px; padding: 10px; width: 150px; cursor: pointer; }
+        .karta img, .podglad img { width: 100%; height: 250px; border-radius: 20px; object-fit: cover; border: 1px solid gray;}
+        .podglad { display: none; border: 3px solid red; background: white; padding: 20px; margin-top: 50px; max-width: 150px; }
+    </style>
+</head>
+<body>
+
+    <h1>Schronisko Łapka</h1>
+
+    <div class="menu">
+        <button onclick="pokaz('katalog')">Strona Główna</button>
+        <button onclick="pokaz('admin')">Dodaj Zwierzaka</button>
+    </div>
+
+    <div id="katalog" class="strona widoczna">
+        <h2>Zwierzaki do adopcji</h2>
+        <div class="kontener" id="blok-listy"></div>
+
+        <div id="ramka-danych" class="podglad">
+            <h3>Dane szczegółowe:</h3>
+            <div id="dane-foto"></div>
+            <p><b>Imię:</b> <span id="dane-imie"></span></p>
+            <p><b>Rasa:</b> <span id="dane-gatunek"></span></p>
+            <p><b>Wiek:</b> <span id="dane-wiek"></span></p>
+            <button onclick="document.getElementById('ramka-danych').style.display='none'">Zamknij</button>
+        </div>
+    </div>
+
+    <div id="admin" class="strona">
+        <h2>Wrzuć do bidula</h2>
+        <div style="border: 1px solid black; padding: 15px; background: #f0f0f0; max-width: 280px;">
+            <p>Imię: <input id="inp-imie"></p>
+            <p>Wiek: <input id="inp-wiek"></p>
+            <p>Rasa: <select id="inp-gatunek">
+                <option>Pies (Pitbull)</option>
+                <option>Pies (Shiba inu)</option>
+                <option>Pies (York)</option>
+                <option>Pies (Labrador)</option>
+                <option>Pies (Kundelek)</option>
+                <option>Kot (Perski)</option>
+                <option>Kot (Dachowiec)</option>
+            </select></p>
+            <p>Zdjęcie psa/kota: <input id="inp-foto" placeholder="np. a.webp"></p> 
+            <button onclick="dodaj()">Dodaj do Schroniska</button>
+        </div>
+    </div>
+
+    <script>
+        
+        let baza = [
+            { imie: "Terminator", gatunek: "Pies (Shiba Inu)", wiek: "2 lata", foto:"Terminator.jpg" },
+            { imie: "Miśka", gatunek: "Pies (Pitbull)", wiek: "6 miesięcy", foto: "Miśka.jpg" },
+            { imie: "Buc", gatunek: "Kot (Dachowiec)", wiek: "6 lat", foto: "Kicia.jpg" },
+            { imie: "Thomas", gatunek: "Kot (Dachowiec)", wiek: "5 lata", foto: "Kociak.jpg" },
+            { imie: "Kredka", gatunek: "Pies (Kundelek)", wiek: "10 lat", foto: "Kredka.jpg" },
+            { imie: "Chapo", gatunek: "Pies (Misany misany)", wiek: "2 lata", foto: "Chapo.jpg" }
+        ];
+
+       
+        dodaj1();
+
+        function pokaz(id) {
+            document.getElementById("katalog").classList.remove("widoczna");
+            document.getElementById("admin").classList.remove("widoczna");
+            document.getElementById(id).classList.add("widoczna");
+            document.getElementById("ramka-danych").style.display = "none";
+        }
+
+        function dodaj1() {
+            let lista = document.getElementById("blok-listy");
+            lista.innerHTML = baza.length ? "" : "<p>Baza jest pusta. Dodaj zwierzaki w Panelu Admina!</p>";
+
+            for (let i = 0; i < baza.length; i++) {
+                let z = baza[i];
+                let div = document.createElement("div");
+                div.className = "karta";
+                
+                let fotoHtml = z.foto ? `<img src="${z.foto}">` : "<div style='height:100px; border:1px dashed gray; text-align:center; line-height:100px; font-size:10px;'>[Brak foto]</div>";
+                
+                div.innerHTML = `${fotoHtml}<h4>${z.imie}</h4><p style='font-size:12px;'>${z.gatunek}</p>
+                                 <button style='background:red; color:white; width:100%; border:none; padding:5px; cursor:pointer;' onclick='event.stopPropagation(); usun(${i})'>Usuń</button>`;
+
+                div.onclick = function() {
+                    document.getElementById("dane-foto").innerHTML = z.foto ? `<img src="${z.foto}" style="width:100%; height:150px; object-fit:cover;">` : "<div style='background:#eee; padding:20px; text-align:center;'>[Brak zdjęcia]</div>";
+                    document.getElementById("dane-imie").textContent = z.imie;
+                    document.getElementById("dane-gatunek").textContent = z.gatunek;
+                    document.getElementById("dane-wiek").textContent = z.wiek;
+                    document.getElementById("ramka-danych").style.display = "block";
+                };
+                lista.appendChild(div);
+            }
+        }
+
+        function dodaj() {
+            let imie = document.getElementById("inp-imie").value.trim();
+            let wiek = document.getElementById("inp-wiek").value.trim();
+            let gatunek = document.getElementById("inp-gatunek").value;
+            let foto = document.getElementById("inp-foto").value.trim();
+
+            if (!imie || !wiek) return alert("Wpisz imię i wiek!");
+
+            baza.push({ imie, gatunek, wiek, foto });
+            dodaj1();
+            alert("Zwierzak został przyjęty");
+
+            document.getElementById("inp-imie").value = "";
+            document.getElementById("inp-wiek").value = "";
+            document.getElementById("inp-foto").value = "";
+        }
+
+        function usun(indeks) {
+            if(confirm("Czy na pewno chcesz usunąć tego zwierzaka?")) {
+                baza.splice(indeks, 1);
+                dodaj1();
+                document.getElementById("ramka-danych").style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
